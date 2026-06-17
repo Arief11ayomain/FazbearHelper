@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM OVERRIDE</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden; background-color: black;
+            font-family: 'Courier New', Courier, monospace;
+            cursor: none; /* Kursor disembunyikan secara default */
+        }
+        
+        video, .screen {
+            width: 100%; height: 100%;
+            object-fit: cover; display: none;
+            position: absolute; top: 0; left: 0;
+        }
+
+        #pancingan {
+            display: flex; justify-content: center; align-items: center;
+            background-color: #111; color: #ff0000; font-size: 24px;
+            cursor: pointer; z-index: 10;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        #bluescreen {
+            background-color: #0078d7; color: white;
+            padding: 10% 15%; box-sizing: border-box; z-index: 5;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .emot { font-size: 100px; margin-bottom: 20px; }
+
+        #input-zone {
+            z-index: 15; display: none;
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid #ff0000; color: #ff0000;
+            padding: 40px; border-radius: 8px;
+            text-align: center; box-shadow: 0 0 40px #ff0000;
+        }
+        
+        h2 {
+            font-size: 28px;
+            letter-spacing: 3px;
+            animation: blink 1.2s infinite;
+        }
+
+        input[type="text"] {
+            background: #000; border: 2px solid #ff0000;
+            color: #ff0000; padding: 14px; font-size: 22px;
+            text-align: center; width: 85%; margin-top: 20px;
+            outline: none; font-family: 'Courier New', monospace;
+        }
+        
+        button {
+            background: #ff0000; color: black; border: none;
+            padding: 14px 40px; font-size: 20px; font-weight: bold;
+            margin-top: 25px; cursor: pointer; letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+        }
+        button:hover { background: #b30000; color: white; }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="pancingan" class="screen" style="display: flex;">
+        <div style="text-align: center;">
+            <h2>⚠️ WARNING: CRITICAL SYSTEM ERROR ⚠️</h2>
+            <p>Fazbear Entertainment OS encountered an unexpected shutdown.</p>
+            <p style="font-size: 18px; color: #aaa;">Click anywhere to reboot system...</p>
+        </div>
+    </div>
+
+    <video id="videoUtama" autoplay muted playsinline></video>
+
+    <div id="bluescreen" class="screen">
+        <div class="emot">:(</div>
+        <h1>Your PC ran into a problem and needs to restart.</h1>
+        <p>We're just collecting some error info, and then we'll restart for you.</p>
+        <p>100% complete</p>
+        <br>
+        <p style="font-size: 14px;">Stop code: CRITICAL_PROCESS_DIED</p>
+    </div>
+
+    <video id="videoLoop" autoplay muted playsinline loop></video>
+    
+    <div id="input-zone">
+        <h2>⚠️ POWER DEPLETED. IT'S ME. ⚠️</h2>
+        <p style="font-size: 18px; color: #fff;">The animatronics are overriding the security doors.</p>
+        <p style="font-size: 16px; color: #bbb;">Enter the security bypass code before the clock strikes 6 AM:</p>
+        <input type="text" id="inputKunci" placeholder="ENTER 6-DIGIT CODE..." autocomplete="off" autofocus>
+        <br>
+        <button id="btnCheck">OVERRIDE SYSTEM</button>
+        <p id="pesanError" style="color: #ff0000; font-weight: bold; margin-top: 15px; display: none; animation: blink 0.5s infinite;">
+            ❌ ACCESS DENIED. THEY ARE GETTING CLOSER.
+        </p>
+    </div>
+
+    <script>
+        const pancingan = document.getElementById('pancingan');
+        const videoUtama = document.getElementById('videoUtama');
+        const bluescreen = document.getElementById('bluescreen');
+        const videoLoop = document.getElementById('videoLoop');
+        const inputZone = document.getElementById('input-zone');
+        const inputKunci = document.getElementById('inputKunci');
+        const btnCheck = document.getElementById('btnCheck');
+        const pesanError = document.getElementById('pesanError');
+
+        const KUNCI_RAHASIA = "123456"; 
+
+        // Fungsi otomatis pelacak folder video dinamis
+        async function setupVideos() {
+            if (window.electronAPI && window.electronAPI.getVideoPath) {
+                const basePath = await window.electronAPI.getVideoPath();
+                // Menggabungkan path asli komputer/portable dengan file video
+                videoUtama.src = `${basePath}/Prank.mp4`;
+                videoLoop.src = `${basePath}/looping.mp4`;
+            }
+        }
+        setupVideos(); // Langsung eksekusi pas aplikasi nyala
+
+        // Klik pancingan
+        pancingan.addEventListener('click', () => {
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen();
+            }
+            pancingan.style.display = 'none';
+            videoUtama.style.display = 'block';
+            
+            // Trik bypass aturan autoplay Chromium
+            videoUtama.muted = true;
+            videoUtama.play().then(() => {
+                videoUtama.muted = false; // Aktifkan suara menggelegar
+            }).catch(err => console.log("Gagal memutar video utama:", err));
+        });
+
+        // Video utama selesai -> Masuk BSOD Palsu
+        videoUtama.addEventListener('ended', () => {
+            videoUtama.style.display = 'none';
+            bluescreen.style.display = 'block';
+
+            setTimeout(() => {
+                bluescreen.style.display = 'none';
+                videoLoop.style.display = 'block';
+                
+                videoLoop.muted = true;
+                videoLoop.play().then(() => {
+                    videoLoop.muted = false;
+                });
+
+                inputZone.style.display = 'block';
+                inputKunci.focus();
+            }, 4000); // 4 detik di layar biru
+        });
+
+        // Efek memunculkan kursor saat area password disentuh mouse
+        inputZone.addEventListener('mouseenter', () => {
+            document.body.style.cursor = 'default';
+        });
+
+        // Validasi password bypass untuk menutup aplikasi
+        btnCheck.addEventListener('click', () => {
+            if (inputKunci.value === KUNCI_RAHASIA) {
+                if (document.exitFullscreen) document.exitFullscreen();
+                videoLoop.pause();
+                if (window.electronAPI) {
+                    window.electronAPI.closeApp();
+                } else {
+                    window.close();
+                }
+            } else {
+                pesanError.style.display = 'block';
+                inputKunci.value = "";
+                inputKunci.focus();
+            }
+        });
+
+        // Tombol darurat ESC untuk keluar saat testing
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (document.exitFullscreen) document.exitFullscreen();
+                videoUtama.pause(); 
+                videoLoop.pause();
+                if (window.electronAPI) {
+                    window.electronAPI.closeApp();
+                } else {
+                    window.close();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
